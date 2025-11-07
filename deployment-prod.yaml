@@ -1,0 +1,59 @@
+deploymentVersion: 1.0
+description: Production deployment for Spring Boot app
+
+modelRef:
+  file: eac-model.yaml
+
+deployment:
+  name: springboot-prod-deployment
+  region: ap-south-1
+
+  parameters:
+    vpcId: vpc-xxxxxxx
+    subnets:
+      - subnet-aaaaaaa
+      - subnet-bbbbbbb
+    securityGroupId: sg-xxxxxxx
+    containerImage: <AWS_ACCOUNT_ID>.dkr.ecr.ap-south-1.amazonaws.com/springboot-app:latest
+    containerPort: 8080
+    desiredCount: 1
+
+  resources:
+    ecsCluster:
+      ref: springboot-cluster
+
+    applicationSecret:
+      ref: app-secret
+
+    taskDefinition:
+      type: AWS::ECS::TaskDefinition
+      properties:
+        family: springboot-task
+        cpu: 512
+        memory: 1024
+        networkMode: awsvpc
+        requiresCompatibilities:
+          - FARGATE
+        executionRoleArn: arn:aws:iam::<ACCOUNT_ID>:role/ECSExecutionRole
+        containerDefinitions:
+          - name: springboot-container
+            image: ${containerImage}
+            portMappings:
+              - containerPort: ${containerPort}
+            environment:
+              - name: SECRET_NAME
+                value: ${applicationSecret.name}
+
+    ecsService:
+      type: AWS::ECS::Service
+      properties:
+        cluster: ${ecsCluster.name}
+        desiredCount: ${desiredCount}
+        launchType: FARGATE
+        networkConfiguration:
+          awsvpcConfiguration:
+            subnets: ${subnets}
+            assignPublicIp: ENABLED
+            securityGroups:
+              - ${securityGroupId}
+        taskDefinition: ${taskDefinition.family}

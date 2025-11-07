@@ -1,0 +1,23 @@
+modelVersion: 1.0
+description: Base Environment Model - ECS + Secrets Manager
+
+environment:
+  name: springboot-environment
+  region: ap-south-1
+
+resources:
+  ecsCluster:
+    name: springboot-cluster
+    type: AWS::ECS::Cluster
+    properties:
+      clusterName: springboot-eac-cluster
+
+  applicationSecret:
+    name: app-secret
+    type: AWS::SecretsManager::Secret
+    properties:
+      name: springboot-app-secret
+      description: Secret for Spring Boot application
+      generateSecretString:
+        secretStringTemplate: '{"apiKey":"initialValue"}'
+        generateStringKey: apiKey
