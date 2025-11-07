@@ -9,12 +9,13 @@ deployment:
   region: ap-south-1
 
   parameters:
-    vpcId: vpc-xxxxxxx
+    vpcId: vpc-02cb35aef3b4eefe3
     subnets:
-      - subnet-aaaaaaa
-      - subnet-bbbbbbb
-    securityGroupId: sg-xxxxxxx
-    containerImage: <AWS_ACCOUNT_ID>.dkr.ecr.ap-south-1.amazonaws.com/springboot-app:latest
+      - subnet-0ffa69abab8a63210
+      - subnet-01d5bf428a7497eee
+      - subnet-0851d83bcde2eb430
+    securityGroupId: sg-0a45f0135b18791d0
+    containerImage: 357983140902.dkr.ecr.ap-south-1.amazonaws.com/springboot-app:latest
     containerPort: 8080
     desiredCount: 1
 
@@ -34,7 +35,7 @@ deployment:
         networkMode: awsvpc
         requiresCompatibilities:
           - FARGATE
-        executionRoleArn: arn:aws:iam::<ACCOUNT_ID>:role/ECSExecutionRole
+        executionRoleArn: arn:aws:iam::357983140902:role/ECSExecutionRole
         containerDefinitions:
           - name: springboot-container
             image: ${containerImage}
